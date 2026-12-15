@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Tender kalkulator</title>
+<style>
+:root{--navy:#003A69;--blue:#105A97;--yellow:#FFE500;--ink:#14212E;--mute:#566575;--line:#D3DEE6;--pale:#EAF1F5;--bg:#F6F9FB;--ok:#1B6B32;--okb:#DDF1E2;--warn:#6B4E00;--warnb:#FFE9A8;--bad:#9B1C1C;--badb:#FADAD7;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border-bottom:4px solid var(--yellow)}
+h1{font-size:18px;margin:0;white-space:nowrap}
+#title{flex:1 1 240px;min-width:0;background:transparent;border:1px solid #5d86a8;border-radius:4px;color:#fff;padding:7px 10px}
+#title::placeholder{color:#b9cddd}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid #7ea0bc;background:transparent;color:#fff;border-radius:4px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--blue)}
+.btn.main{background:var(--yellow);border-color:var(--yellow);color:var(--navy);font-weight:600}
+.btn.main:hover{background:#fff06a}
+.btn.dark{border-color:var(--navy);color:var(--navy)}
+.btn.dark:hover{background:var(--pale)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #1E88E5;outline-offset:1px}
+header :focus-visible{outline-color:var(--yellow)}
+#start{margin:auto;max-width:720px;width:100%;padding:24px 20px}
+#drop{border:2px dashed #8fb0c8;border-radius:8px;background:#fff;padding:36px 24px;text-align:center}
+#drop h2{margin:0 0 6px;font-size:20px;color:var(--navy)}
+#drop p{margin:0 auto 18px;max-width:52ch;color:var(--mute)}
+#drop .actions{justify-content:center}
+body.over #drop,body.over #wrap{outline:3px solid var(--yellow);outline-offset:-3px}
+.how{margin:22px 0 0;padding-left:20px;color:var(--mute)}
+.how li{margin:5px 0}.how b{color:var(--ink);font-weight:600}
+#bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:4px;padding:5px 11px;cursor:pointer}
+.chip b{font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.alert:not([aria-pressed=true]){background:var(--badb);border-color:#eeb1ab;color:var(--bad)}
+#bar .sum{margin-left:auto;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+#bar .sum b{font-size:18px;color:var(--navy);font-variant-numeric:tabular-nums}
+#wrap{flex:1 1 auto;overflow:auto;min-height:0}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1596px;table-layout:fixed;background:#fff}
+th{position:sticky;top:0;z-index:2;background:var(--pale);color:var(--navy);font-weight:600;font-size:12.5px;line-height:1.25;text-align:left;padding:8px;border-bottom:2px solid #9fb8c9;vertical-align:bottom}
+th.calc{background:#dbe7ee}
+td{border-bottom:1px solid var(--line);padding:0;height:34px}
+td.calc{background:#F3F7F9;padding:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r{text-align:right}
+td input{width:100%;height:33px;border:0;background:transparent;padding:0 8px}
+td input:hover{background:#FFFBE0}
+td input:focus{background:#FFF7BF;outline:2px solid var(--blue);outline-offset:-2px}
+td input.r{font-variant-numeric:tabular-nums}
+td.size input::placeholder{color:var(--ink);opacity:1}
+td.size input{color:#0B4FD6;font-weight:600}
+td.size input::placeholder{font-weight:400}
+td.need,td.calc.need{background:var(--badb)}td.look,td.calc.look{background:var(--warnb)}
+td.price input{font-weight:600;color:var(--navy)}td.price.kg input{font-weight:400}
+td.price input::placeholder{color:var(--navy);opacity:1}td.price.need input::placeholder{color:var(--bad)}
+td.price input.own{color:#0B4FD6}
+.pick{display:flex;flex-wrap:wrap;padding:3px 0;align-items:center;gap:5px;font-size:12.5px;color:var(--bad)}
+.pick button{border:1px solid #d98f88;background:#fff;color:var(--bad);font-weight:600;border-radius:4px;padding:3px 7px;cursor:pointer;font-variant-numeric:tabular-nums}
+.pick button:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+td small{display:block;color:var(--mute);line-height:1.15}
+@media(min-width:900px){th:nth-child(14),td:nth-child(14){position:sticky;right:36px;box-shadow:-1px 0 0 var(--line)}th:nth-child(15),td:nth-child(15){position:sticky;right:0}th:nth-child(n+14){z-index:3}td:nth-child(14){z-index:1}td:nth-child(15){z-index:1;background:#fff}}
+tr.none td{color:var(--mute)}
+td.no{padding:0 8px;color:var(--mute);font-variant-numeric:tabular-nums}
+.st{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;border-radius:3px;padding:2px 7px;font-size:13px}
+.st.ok{background:var(--okb);color:var(--ok)}.st.warn{background:var(--warnb);color:var(--warn)}.st.bad{background:var(--badb);color:var(--bad)}.st.none{color:var(--mute);padding-left:0}
+.del{border:0;background:none;width:32px;height:32px;color:var(--mute);cursor:pointer;font-size:17px}
+.del:hover{color:var(--bad)}
+.foot{padding:12px 20px 18px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);position:sticky;left:0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:10px 16px;max-width:min(92vw,620px);z-index:9;display:flex;gap:14px;align-items:center}
+#toast button{background:none;border:0;color:var(--yellow);font-weight:600;cursor:pointer}
+@media(max-width:700px){header,#bar{padding-left:14px;padding-right:14px}#bar .sum{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tender kalkulator</h1>
+  <input id="title" aria-label="Naziv tendera" placeholder="Naziv tendera" autocomplete="off">
+  <div class="actions">
+    <button class="btn" id="open">Učitaj Excel</button>
+    <button class="btn" id="new">Novi tender</button>
+    <button class="btn" id="copy" disabled>Kopiraj cijene</button>
+    <button class="btn" id="copyAll" disabled>Kopiraj tablicu</button>
+    <button class="btn main" id="save" disabled>Preuzmi Excel</button>
+  </div>
+  <input type="file" id="file" accept=".xlsx,.xlsm" hidden>
+</header>
+
+<main id="start">
+  <div id="drop">
+    <h2>Povuci Excel tendera ovdje</h2>
+    <p>Pročitat ću artikle, izračunati cijene i vratiti istu datoteku s popunjenim cijenama. Podaci ostaju na tvom računalu.</p>
+    <div class="actions">
+      <button class="btn main" id="open2">Odaberi datoteku</button>
+      <button class="btn dark" id="blank">Počni s praznom tablicom</button>
+      <button class="btn dark" id="demo">Pogledaj primjere</button>
+    </div>
+  </div>
+  <ol class="how">
+    <li><b>Učitaj tender</b> ili zalijepi retke iz Excela.</li>
+    <li><b>Upiši METRO naziv i VPC.</b> Veličina pakiranja čita se iz naziva, npr. „400G …“.</li>
+    <li><b>Riješi crvene retke.</b> Ako cijena ima više od 2 decimale, odaberi ponuđenu ili upiši svoju. Zatim preuzmi Excel.</li>
+  </ol>
+</main>
+
+<div id="bar" hidden>
+  <button class="chip" data-f="all" aria-pressed="true">Svi <b id="nAll"></b></button>
+  <button class="chip" data-f="todo" aria-pressed="false">Za riješiti <b id="nTodo"></b></button>
+  <button class="chip" data-f="done" aria-pressed="false">Ponuđeno <b id="nDone"></b></button>
+  <button class="chip" data-f="none" aria-pressed="false">Nije ponuđeno <b id="nNone"></b></button>
+  <span class="sum"><span id="sumLabel">Vrijednost ponude bez PDV-a</span> <b id="sum"></b></span>
+</div>
+<div id="wrap" hidden>
+  <table>
+    <colgroup><col style="width:46px"><col style="width:249px"><col style="width:84px"><col style="width:62px"><col style="width:74px"><col style="width:241px"><col style="width:70px"><col style="width:84px"><col style="width:84px"><col style="width:86px"><col style="width:82px"><col style="width:92px"><col style="width:122px"><col style="width:212px"><col style="width:36px"></colgroup>
+    <thead><tr><th>Br.</th><th>Artikl koji kupac traži</th><th class="r">Tražena količina</th><th>JM</th><th>METRO šifra</th><th>METRO naziv artikla</th><th class="r">VPC (€)</th><th title="Veličina jedne jedinice koju kupac traži. Crno je pročitano iz naziva, plavo je upisano ručno.">Veličina 1 JM</th><th title="Veličina METRO pakiranja. Crno je pročitano iz naziva, plavo je upisano ručno.">METRO pakiranje</th><th class="r calc" title="Crno je izračunato, plavo je konačna cijena koju si odabrao ili upisao.">Cijena po JM (€)</th><th class="r calc" title="Crno je izračunato, plavo je konačna cijena koju si odabrao ili upisao.">Cijena KG/L (€)</th><th class="r calc">Potrebno pakiranja</th><th class="r calc">Ukupno (€)</th><th class="calc">Kontrola</th><th class="calc"></th></tr></thead>
+    <tbody id="body"></tbody>
+  </table>
+  <div class="foot"><button class="btn dark" id="add">Dodaj redak</button><span>Retke iz Excela možeš zalijepiti izravno u tablicu. Veličinu upiši kao 400 g, 0,75 L, 6x1,5 L ili 18 kom.</span></div>
+</div>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+
+<script>
+'use strict';
+/* ===== IZRAČUN: ista pravila kao u Excel kalkulatoru ===== */
+const UNITS={KG:['kg',1],KILOGRAM:['kg',1],KILOGRAMA:['kg',1],G:['kg',.001],GR:['kg',.001],GRAMA:['kg',.001],DAG:['kg',.01],DKG:['kg',.01],
+  '100 G':['kg',.1],'100G':['kg',.1],L:['L',1],LIT:['L',1],LITRA:['L',1],LITRE:['L',1],LITARA:['L',1],DL:['L',.1],CL:['L',.01],ML:['L',.001],'100 ML':['L',.1],'100ML':['L',.1]};
+const PIECES=new Set(['KOM','KOMAD','KOMADA','KOMADI','PAK','PAKET','PAKIRANJE','PAKIRANJA','KUT','KUTIJA','VRE','VREĆA','VREĆICA','BOCA','LIM','LIMENKA','KAN','KANISTAR','STAKLENKA','ROLA','SET']);
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const collapse=s=>s.replace(/ +/g,' ').replace(/^ | $/g,'');
+const firstWord=s=>s.split(' ')[0];
+const multiplier=t=>/^\d{1,3}$/.test(t)&&+t>=1?+t:1;
+/* Čita veličinu pakiranja iz naziva ili ručnog unosa: "400G ...", "2,5 KG", "1KGX5", "6x1,5 L", "18 kom" */
+function parseSize(text){
+  if(text==null||String(text).trim()==='')return null;
+  let s=collapse(String(text).toUpperCase().replace(/ /g,' ').replace(/[×*]/g,'X'))
+    .replaceAll(' X ','X').replaceAll('GX','G X').replaceAll('LX','L X').replaceAll('GRX','GR X').replaceAll('KOMX','KOM X')+' ';
+  const u=s.replace(/[.,\/\-()+;:?]/g,' ');
+  let pos=-1,unit='',hits=0,piece=-1,pieceUnit='';
+  for(let i=0;i<s.length&&i<120;i++){
+    if(s[i]<'0'||s[i]>'9')continue;
+    const tok=firstWord(collapse(u.substr(i+1,12)));
+    if(own(UNITS,tok)){hits++;if(pos<0){pos=i;unit=tok}}
+    else if(piece<0&&PIECES.has(tok)){piece=i;pieceUnit=tok}
+  }
+  if(pos<0){pos=piece;unit=pieceUnit}
+  if(pos<0)return null;
+  let k=0;while(pos-k>=0&&/[0-9.,]/.test(s[pos-k]))k++;
+  let t=s.substr(pos-k+1,k).replace(/,/g,'.');if(t[0]==='.')t=t.slice(1);
+  const parts=t.split('.');if(parts.length>2)return null;
+  const [base,factor]=own(UNITS,unit)?UNITS[unit]:['kom',1];
+  const value=parts[1]&&parts[1].length===3&&factor===.001?+parts[0]*1000+ +parts[1]:+t;
+  const after=collapse(collapse(s.substr(pos+1,60)).substr(unit.length,60));
+  const mulA=after[0]==='X'?multiplier(firstWord(collapse(after.slice(1))).replace('KOM','')):1;
+  const pre=s.slice(0,pos-k+1),last=pre.slice(-1);
+  const mulB=last==='X'?multiplier(collapse(pre.slice(0,-1)).split(' ').pop()):1;
+  const size=+(value*factor*mulA*mulB).toFixed(9);
+  return size>0?{size,base,warn:hits>1||last==='/'||last==='-'}:null;
+}
+function parseJM(jm){
+  const a=collapse(String(jm??'').toUpperCase().replace(/ /g,' '));
+  if(!a)return {type:''};
+  if(own(UNITS,a))return {type:'unit',base:UNITS[a][0],size:UNITS[a][1]};
+  return PIECES.has(a)?{type:'kom'}:{type:'?'};
+}
+/* Kalkulator ne zaokružuje cijene za kupca. Ako izračun ima više od 2 decimale, korisnik sam bira konačnu cijenu. */
+const clean=x=>+(+x.toFixed(8)).toPrecision(14);
+const cent=x=>Math.round(+(clean(x)*100).toPrecision(14))/100;
+const twoDec=x=>Math.abs(x-cent(x))<5e-7;
+/* dvije najbliže cijene s 2 decimale, niža i viša */
+function nearest(x){const lo=Math.max(.01,Math.floor(+(x*100).toFixed(6))/100);return x>lo+5e-7?[lo,cent(lo+.01)]:[lo]}
+const num2=x=>x.toFixed(2).replace('.',',');
+/* r: {name, qty, jm, code, metro, vpc, sizeC, sizeM, finalJM, finalKg}  ->  sve izračunate vrijednosti i kontrola */
+function calcRow(r){
+  const o={status:'',level:'',need:'',c:null,m:null,calcJM:null,calcKg:null,priceJM:null,priceKg:null,okJM:false,okKg:false,packs:null,whole:null,total:null,wholeTotal:null,pick:null};
+  const has=v=>v!=null&&String(v).trim()!=='',pos=v=>typeof v==='number'&&v>0?v:null;
+  const offered=has(r.metro)||has(r.vpc),jm=parseJM(r.jm);
+  o.m=parseSize(has(r.sizeM)?r.sizeM:r.metro);
+  const asked=parseSize(has(r.sizeC)?r.sizeC:r.name);
+  o.c=jm.type==='unit'?{size:jm.size,base:jm.base,warn:false}:jm.type==='kom'?asked:null;
+  if(!has(r.name)&&!offered)return o;
+  const set=(s,l,n='')=>{o.status=s;o.level=l;o.need=n;return o};
+  if(!offered)return set('Nije ponuđeno','none');
+  const vpc=pos(r.vpc),fJ=pos(r.finalJM),fK=pos(r.finalKg);
+  if(vpc){
+    if(o.m&&o.c&&o.m.base===o.c.base){
+      o.calcJM=clean(vpc/o.m.size*o.c.size);o.priceJM=fJ??o.calcJM;o.okJM=twoDec(o.priceJM);
+      if(r.qty>0){o.packs=+(r.qty*o.c.size/o.m.size).toFixed(6);o.whole=Math.ceil(o.packs);o.total=cent(r.qty*o.priceJM);o.wholeTotal=cent(o.whole*vpc)}
+    }
+    const w=o.m&&o.m.base!=='kom'?o.m:has(r.sizeM)?parseSize(r.metro):null;
+    /* kad je cijena po JM odabrana ručno, KG/L slijedi iz nje da se dvije cijene ne razilaze */
+    if(o.priceJM!=null&&fJ&&o.c.base!=='kom')o.calcKg=clean(fJ/o.c.size);
+    else if(w&&w.base!=='kom')o.calcKg=clean(vpc/w.size);
+    if(o.calcKg!=null){o.priceKg=fK??o.calcKg;o.okKg=twoDec(o.priceKg)&&(o.okJM||o.priceJM==null)}
+  }
+  if(!vpc)return set('Upiši VPC','bad','vpc');
+  if(!jm.type)return set('Upiši JM','bad','jm');
+  if(jm.type==='?')return set('Nepoznata JM: '+r.jm,'bad','jm');
+  if(!o.m)return set('Upiši METRO pakiranje','bad','sizeM');
+  if(!o.c)return set('Upiši veličinu 1 JM','bad','sizeC');
+  if(o.m.base!==o.c.base)return set(`Različite jedinice: ${o.c.base} i ${o.m.base}`,'bad','sizeM');
+  if(typeof r.qty!=='number')return set('Upiši traženu količinu','bad','qty');
+  for(const [ok,p,f,t] of [[o.okJM,o.priceJM,'finalJM','po JM'],[o.priceKg==null||twoDec(o.priceKg),o.priceKg,'finalKg','KG/L']])
+    if(!ok){o.pick={field:f,options:nearest(p)};return set(`Cijena ${t} mora imati 2 decimale: ${o.pick.options.map(num2).join(' ili ')}`,'bad',f)}
+  if(o.m.warn||o.c.warn)return set('Provjeri veličinu, naziv ima više brojeva','warn',o.m.warn?'sizeM':'sizeC');
+  if(fJ&&Math.abs(fJ/o.calcJM-1)>.05)return set('Provjeri ručnu cijenu po JM','warn','finalJM');
+  if(fK&&Math.abs(fK/o.calcKg-1)>.05)return set('Provjeri ručnu cijenu KG/L','warn','finalKg');
+  /* ručna cijena koja nije najbliža izračunu je dopuštena, ali se vidi */
+  const far=(f,x)=>f&&!nearest(x).some(v=>Math.abs(v-f)<5e-7);
+  if(far(fJ,o.calcJM)||far(fK,o.calcKg))return set('OK, ručna cijena','ok');
+  return set('OK','ok');
+}
+
+/* ===== EXCEL: čita i dopunjuje .xlsx u pregledniku, bez slanja podataka ===== */
+const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',enc=new TextEncoder(),dcd=new TextDecoder();
+const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return ~c>>>0};
+async function unzip(buf){
+  const b=new Uint8Array(buf),v=new DataView(b.buffer,b.byteOffset,b.length);let e=b.length-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('Datoteka nije .xlsx ili je zaštićena (šifrirana). Otvori je u Excelu i spremi kopiju kao obični .xlsx.');
+  const files=new Map();let p=v.getUint32(e+16,true);
+  for(let n=v.getUint16(e+10,true);n>0;n--){
+    const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+    const name=dcd.decode(b.subarray(p+46,p+46+nl)),st=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=b.slice(st,st+cs);
+    files.set(name,m===8?await pipe(raw,new DecompressionStream('deflate-raw')):raw);p+=46+nl+xl+cl;
+  }
+  return files;
+}
+async function zip(files){
+  const out=[],dir=[];let off=0,n=0;
+  for(const [name,data] of files){
+    const nm=enc.encode(name),z=await pipe(data,new CompressionStream('deflate-raw')),crc=crc32(data),h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46));
+    const common=(x,o)=>{x.setUint16(o,20,true);x.setUint16(o+2,0x800,true);x.setUint16(o+4,8,true);x.setUint16(o+6,0,true);x.setUint16(o+8,0x21,true);x.setUint32(o+10,crc,true);x.setUint32(o+14,z.length,true);x.setUint32(o+18,data.length,true);x.setUint16(o+22,nm.length,true)};
+    h.setUint32(0,0x04034b50,true);common(h,4);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);common(d,6);d.setUint32(42,off,true);
+    out.push(new Uint8Array(h.buffer),nm,z);dir.push(new Uint8Array(d.buffer),nm);off+=30+nm.length+z.length;n++;
+  }
+  const size=dir.reduce((a,x)=>a+x.length,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,n,true);end.setUint16(10,n,true);end.setUint32(12,size,true);end.setUint32(16,off,true);
+  return new Blob([...out,...dir,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const parseXml=b=>new DOMParser().parseFromString(dcd.decode(b),'application/xml');
+const toXml=d=>{let s=new XMLSerializer().serializeToString(d);if(!s.startsWith('<?xml'))s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+s;return enc.encode(s)};
+const kids=(el,tag)=>[...el.children].filter(x=>x.localName===tag);
+const colNum=a=>{let n=0;for(const ch of a.match(/^[A-Z]+/)[0])n=n*26+ch.charCodeAt(0)-64;return n};
+const colName=n=>{let s='';while(n>0){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s};
+const plain=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[*€]/g,'').replace(/\s+/g,' ').trim();
+/* Prepoznavanje stupaca po zaglavlju, bez obzira na njihov redoslijed */
+function matchHeader(h){
+  const t=plain(h);if(!t)return null;
+  if(t.includes('(rucno)'))return t.startsWith('konacna')?(/kg/.test(t)?'finalKg':'finalJM'):t.startsWith('metro')?'sizeM':'sizeC';
+  if(/^metro sifra|^sifra metro/.test(t))return 'code';
+  if(/^metro naziv|^naziv metro|^metro artikl/.test(t))return 'metro';
+  if(/^vpc|^veleprodajna cijena|^metro cijena/.test(t))return 'vpc';
+  if(/cijena/.test(t)&&/kg\s*\/\s*l/.test(t))return 'priceKg';
+  if(/cijena/.test(t)&&/jm|jedinic/.test(t))return 'priceJM';
+  if(/^trazena kolicina|^kolicina|^okvirna kolicina/.test(t))return 'qty';
+  if(/^jm$|^jedinica mjere|^jed\.? ?mj/.test(t))return 'jm';
+  if(/^naziv$|^naziv (artikla|proizvoda|robe|stavke)|^opis (artikla|proizvoda|stavke)/.test(t))return 'name';
+  return null;
+}
+class Book{
+  static async open(buf){
+    const b=new Book();b.files=await unzip(buf);
+    const wb=parseXml(b.files.get('xl/workbook.xml')),rels=parseXml(b.files.get('xl/_rels/workbook.xml.rels'));
+    b.shared=b.files.has('xl/sharedStrings.xml')?kids(parseXml(b.files.get('xl/sharedStrings.xml')).documentElement,'si').map(si=>[...si.getElementsByTagNameNS(NS,'t')].filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')):[];
+    b.calculator=[...wb.getElementsByTagNameNS(NS,'sheet')].some(s=>s.getAttribute('name')==='Izracun');
+    for(const s of wb.getElementsByTagNameNS(NS,'sheet')){
+      if(/hidden/i.test(s.getAttribute('state')||''))continue;
+      const id=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),rel=[...rels.documentElement.children].find(r=>r.getAttribute('Id')===id);
+      if(!rel)continue;const tg=rel.getAttribute('Target'),path=tg.startsWith('/')?tg.slice(1):'xl/'+tg;
+      if(!b.files.has(path)||!/worksheet/.test(rel.getAttribute('Type')))continue;
+      b.path=path;b.doc=parseXml(b.files.get(path));b.data=b.doc.getElementsByTagNameNS(NS,'sheetData')[0];
+      b.rows=new Map();for(const r of kids(b.data,'row'))b.rows.set(+r.getAttribute('r'),r);
+      if(b.findHeader()){b.sheet=s.getAttribute('name');return b}
+    }
+    throw new Error('Ne nalazim zaglavlje tendera. U tablici moraju postojati stupci Naziv, Tražena količina i JM.');
+  }
+  cells(r){const m=new Map();const el=this.rows.get(r);if(el)for(const c of kids(el,'c'))m.set(colNum(c.getAttribute('r')),c);return m}
+  value(c){
+    if(!c)return null;const t=c.getAttribute('t'),v=kids(c,'v')[0]?.textContent;
+    if(t==='inlineStr')return [...c.getElementsByTagNameNS(NS,'t')].map(x=>x.textContent).join('');
+    if(v==null||v==='')return null;if(t==='s')return this.shared[+v]??'';if(t==='str')return v;if(t==='e'||t==='b')return null;return +v;
+  }
+  findHeader(){
+    for(const r of [...this.rows.keys()].sort((a,b)=>a-b).slice(0,25)){
+      const cols={};let last=0;for(const [c,el] of this.cells(r)){const v=this.value(el);if(v==null||v==='')continue;last=Math.max(last,c);const k=matchHeader(v);if(k&&!cols[k])cols[k]=c}
+      if(cols.name&&cols.jm&&cols.qty){this.head=r;this.cols=cols;this.lastCol=last;return true}
+    }
+    return false;
+  }
+  read(){
+    const out=[];let gap=0;const max=Math.max(...this.rows.keys());
+    for(let r=this.head+1;r<=max&&gap<200;r++){
+      const cs=this.cells(r),g=k=>this.cols[k]?this.value(cs.get(this.cols[k])):null,name=g('name'),metro=g('metro');
+      if(name==null&&metro==null&&g('vpc')==null){gap++;continue}gap=0;
+      const num=k=>{const v=g(k);return typeof v==='number'?v:toNum(v)},str=k=>{const v=g(k);return v==null?'':String(v).trim()};
+      out.push({src:r,name:str('name'),qty:num('qty'),jm:str('jm'),code:str('code'),metro:str('metro'),vpc:num('vpc'),sizeC:str('sizeC'),sizeM:str('sizeM'),finalJM:num('finalJM'),finalKg:num('finalKg'),oldJM:num('priceJM'),oldKg:num('priceKg')});
+    }
+    return out;
+  }
+  cell(r,c){
+    let row=this.rows.get(r);
+    if(!row){row=this.doc.createElementNS(NS,'row');row.setAttribute('r',r);const nx=[...this.rows.keys()].filter(x=>x>r).sort((a,b)=>a-b)[0];this.data.insertBefore(row,nx?this.rows.get(nx):null);this.rows.set(r,row)}
+    row.removeAttribute('spans');let nx=null;
+    for(const x of kids(row,'c')){const n=colNum(x.getAttribute('r'));if(n===c)return x;if(n>c){nx=x;break}}
+    const el=this.doc.createElementNS(NS,'c');el.setAttribute('r',colName(c)+r);row.insertBefore(el,nx);return el;
+  }
+  set(r,c,v,formula){
+    const el=this.cell(r,c);while(el.firstChild)el.removeChild(el.firstChild);for(const a of ['t','cm','vm'])el.removeAttribute(a);
+    const add=(tag,txt,p=el)=>{const x=this.doc.createElementNS(NS,tag);if(txt!=null)x.textContent=txt;p.appendChild(x);return x};
+    if(v==null||v==='')return el;
+    if(formula)add('f',formula);
+    if(typeof v==='number')add('v',String(v));else{el.setAttribute('t','inlineStr');const t=add('t',v,add('is'));t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve')}
+    return el;
+  }
+  ensureColumns(rows){
+    const need=[['priceJM','Cijena bez PDV-a po JM'],['priceKg','Cijena bez PDV-a KG/L'],['code','Metro šifra'],['metro','Metro naziv artikla'],['vpc','vpc']];
+    if(rows.some(x=>x.sizeC))need.push(['sizeC','Veličina 1 JM kupca (ručno)']);
+    if(rows.some(x=>x.sizeM))need.push(['sizeM','METRO pakiranje (ručno)']);
+    const st=this.cells(this.head).get(this.cols.name)?.getAttribute('s');
+    for(const [k,t] of need)if(!this.cols[k]){const c=++this.lastCol;this.cols[k]=c;const el=this.set(this.head,c,t);if(st)el.setAttribute('s',st)}
+  }
+  async save(rows,title){
+    this.ensureColumns(rows);const C=this.cols;if(title!=null)this.set(1,3,'   '+title);
+    /* zajedničke (shared) formule u stupcima cijena pretvaramo u vrijednosti prije prepisivanja */
+    const prices=new Set([C.priceJM,C.priceKg]),groups=new Set();
+    for(const r of this.rows.keys())for(const [c,el] of this.cells(r)){const f=kids(el,'f')[0];if(f&&prices.has(c)&&f.getAttribute('t')==='shared')groups.add(f.getAttribute('si'))}
+    if(groups.size)for(const r of this.rows.keys())for(const [,el] of this.cells(r)){const f=kids(el,'f')[0];if(f&&f.getAttribute('t')==='shared'&&groups.has(f.getAttribute('si')))el.removeChild(f)}
+    let end=Math.max(this.head,...this.read().map(x=>x.src));
+    for(const x of rows){
+      let r=x.src;const isNew=!r;
+      if(isNew){r=++end;const prev=this.cells(r-1>this.head?r-1:r);for(const [c,p] of prev)if(p.getAttribute('s'))this.cell(r,c).setAttribute('s',p.getAttribute('s'));
+        const ht=this.rows.get(r-1);if(ht&&r-1>this.head&&ht.getAttribute('ht')){this.rows.get(r)?.setAttribute('ht',ht.getAttribute('ht'))}
+        if(C.name>1&&C.name===2){const pv=this.value(this.cells(r-1).get(1));this.set(r,1,typeof pv==='number'&&r-1>this.head?pv+1:1)}}
+      const cs=this.cells(r),put=(k,v)=>{if(!C[k])return;const old=this.value(cs.get(C[k])),nv=v==null||v===''?null:v;if((old==null||old===''?null:old)===nv||(old!=null&&nv!=null&&String(old).trim()===String(nv)))return;this.set(r,C[k],nv)};
+      put('name',x.name);put('qty',x.qty);put('jm',x.jm);put('code',/^\d+$/.test(x.code||'')?+x.code:x.code);put('metro',x.metro);put('vpc',x.vpc);put('sizeC',x.sizeC);put('sizeM',x.sizeM);put('finalJM',x.finalJM);put('finalKg',x.finalKg);
+      const k=calcRow(x),V=colName(C.vpc)+r,R=e=>e===V?e:`ROUND(${e},8)`;
+      const weight=k.m&&k.m.base!=='kom'?k.m:parseSize(x.metro);
+      const fJ=k.priceJM==null?'':R(k.m.size===k.c.size?V:V+(k.m.size===1?'':'/'+k.m.size)+(k.c.size===1?'':'*'+k.c.size)),fK=k.priceKg==null?'':R(V+(weight.size===1?'':'/'+weight.size));
+      for(const [c,v,ok,own,f] of [[C.priceJM,k.priceJM,k.okJM,x.finalJM,fJ],[C.priceKg,k.priceKg,k.okKg,x.finalKg||(x.finalJM&&k.okJM&&k.c.base!=='kom'),fK]]){
+        const have=this.cells(r).get(c),f0=have&&kids(have,'f')[0]?.textContent;
+        if(f0&&this.calculator){if(v!=null)this.set(r,c,v,f0);continue}      /* formule Excel kalkulatora ostaju žive */
+        if(v==null){if(x.seen)this.set(r,c,null);continue}                   /* nemijenjan redak bez izračuna ostaje kakav je bio */
+        if(!ok){this.set(r,c,null);continue}                                 /* cijena s više od 2 decimale nikad ne ide kupcu */
+        this.set(r,c,cent(v),own?'':f);
+      }
+    }
+    const dim=this.doc.getElementsByTagNameNS(NS,'dimension')[0];if(dim)dim.setAttribute('ref','A1:'+colName(Math.max(this.lastCol,colNum((dim.getAttribute('ref').split(':')[1]||'A1'))))+Math.max(...this.rows.keys()));
+    const files=new Map(this.files);files.set(this.path,toXml(this.doc));
+    if(files.delete('xl/calcChain.xml')){
+      for(const [p,test] of [['[Content_Types].xml',e=>e.getAttribute('PartName')==='/xl/calcChain.xml'],['xl/_rels/workbook.xml.rels',e=>/calcChain/.test(e.getAttribute('Type')||'')]]){const d=parseXml(files.get(p));for(const e of [...d.documentElement.children])if(test(e))e.remove();files.set(p,toXml(d))}
+    }
+    const w=parseXml(files.get('xl/workbook.xml')),cp=w.getElementsByTagNameNS(NS,'calcPr')[0];if(cp){cp.setAttribute('fullCalcOnLoad','1');files.set('xl/workbook.xml',toXml(w))}
+    return zip(files);
+  }
+}
+/* "1.250,50" i "1250.5" -> broj */
+function toNum(v){
+  if(v==null)return null;if(typeof v==='number')return v;let s=String(v).replace(/[\s€ ]/g,'');if(!s)return null;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  return /^-?\d*\.?\d+$/.test(s)||/^-?\d+\.$/.test(s)?+s:null;
+}
+
+const TEMPLATE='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';
+
+/* ===== SUČELJE ===== */
+const $=id=>document.getElementById(id),body=$('body');
+let rows=[],book=null,fileName='',filter='all',dirty=false;
+const FIELDS=['name','qty','jm','code','metro','vpc','sizeC','sizeM'],FINAL=['finalJM','finalKg'],NUM=new Set(['qty','vpc',...FINAL]),RESET=new Set(['name','jm','metro','vpc','sizeC','sizeM']);
+const blankRow=o=>({name:'',qty:null,jm:'',code:'',metro:'',vpc:null,sizeC:'',sizeM:'',finalJM:null,finalKg:null,...o});
+const fmt=(x,a=2,b=a)=>x==null?'':x.toLocaleString('hr-HR',{minimumFractionDigits:a,maximumFractionDigits:b,useGrouping:'always'});
+const price=x=>fmt(x,2,4),numText=(f,x)=>x==null?'':fmt(x,f==='qty'?0:2,4);
+const sizeText=z=>!z?'':z.base==='kom'?fmt(z.size,0,3)+' kom':z.size<1?fmt(z.size*1000,0,3)+(z.base==='kg'?' g':' ml'):fmt(z.size,0,4)+' '+z.base;
+function evaluate(r){
+  const k=calcRow(r);r.old=null;
+  if((k.level==='ok'||k.level==='warn'||k.pick)&&!r.seen)
+    for(const [old,now,n,f] of [[r.oldJM,k.priceJM,'po JM','finalJM'],[r.oldKg,k.priceKg,'KG/L','finalKg']])
+      if(old!=null&&now!=null&&Math.abs(old-now)>.00501){k.level='warn';k.need=f;k.status=`U Excelu ${n} piše ${fmt(old,2,4)}:`;k.pick={field:f,options:[...new Set([...nearest(now),...(twoDec(old)?[cent(old)]:[])])]};break}
+  return k;
+}
+/* Cijena s 2 decimale koja je već u datoteci, a najbliža je izračunu, vrijedi kao odluka korisnika */
+function adopt(r){
+  const k=calcRow(r),near=(o,x)=>o!=null&&o>0&&x!=null&&twoDec(o)&&!twoDec(x)&&Math.abs(o-x)<.01;
+  if(!r.finalJM&&near(r.oldJM,k.calcJM))r.finalJM=cent(r.oldJM);
+  const k2=calcRow(r);if(!r.finalKg&&k2.okJM&&r.oldKg!=null&&twoDec(r.oldKg)&&k2.calcKg!=null&&Math.abs(r.oldKg-k2.calcKg)>5e-7&&(Math.abs(r.oldKg-k2.calcKg)<.01||Math.abs(r.oldKg-k.calcKg)<.01))r.finalKg=cent(r.oldKg);
+  return r;
+}
+function cellInput(r,f,label){
+  const i=document.createElement('input');i.dataset.f=f;i.autocomplete='off';i.spellcheck=false;i.setAttribute('aria-label',label);
+  if(NUM.has(f)){i.className='r';i.inputMode='decimal'}
+  i.value=NUM.has(f)?numText(f,r[f]):r[f]||'';return i;
+}
+const LABEL={name:'Artikl koji kupac traži',qty:'Tražena količina',jm:'JM',code:'METRO šifra',metro:'METRO naziv artikla',vpc:'VPC',sizeC:'Veličina 1 JM',sizeM:'METRO pakiranje',finalJM:'Konačna cijena po JM',finalKg:'Konačna cijena KG/L'};
+function makeRow(r){
+  const tr=document.createElement('tr');r.tr=tr;tr.row=r;const td=c=>{const x=document.createElement('td');x.className=c;tr.append(x);return x};
+  td('no');for(const f of FIELDS)td(f.startsWith('size')?'size':'').append(cellInput(r,f,LABEL[f]));
+  td('calc price').append(cellInput(r,'finalJM',LABEL.finalJM));td('calc price kg').append(cellInput(r,'finalKg',LABEL.finalKg));td('calc r');td('calc r');td('calc');
+  const b=document.createElement('button');b.className='del';b.textContent='×';b.title='Obriši redak';b.setAttribute('aria-label','Obriši redak');td('').append(b);paint(r);return tr;
+}
+function paint(r){
+  const k=r.k=evaluate(r),t=r.tr,c=t.children;
+  c[7].firstChild.placeholder=sizeText(k.c);c[8].firstChild.placeholder=sizeText(k.m);
+  c[1].firstChild.title=r.name;c[5].firstChild.title=r.metro;
+  for(const [f,i] of [['qty',2],['jm',3],['vpc',6],['sizeC',7],['sizeM',8],['finalJM',9],['finalKg',10]]){c[i].classList.toggle('need',k.need===f&&k.level==='bad');c[i].classList.toggle('look',k.need===f&&k.level==='warn')}
+  for(const [i,f,x] of [[9,'finalJM',k.calcJM],[10,'finalKg',k.calcKg]]){
+    const el=c[i].firstChild;el.placeholder=price(x);el.classList.toggle('own',r[f]!=null);
+    if(el!==document.activeElement)el.value=numText(f,r[f]);el.title=r[f]!=null&&x!=null?`Izračun: ${fmt(x,2,6)}`:'';
+  }
+  const two=(el,a,b)=>{el.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;el.append(s)}};
+  two(c[11],fmt(k.packs,0,2),k.packs!=null&&k.whole!==k.packs?'cijelih '+fmt(k.whole,0):'');
+  two(c[12],fmt(k.total),k.packs!=null&&k.whole!==k.packs?'isporuka '+fmt(k.wholeTotal):'');
+  c[13].textContent='';
+  if(k.pick){
+    const d=document.createElement('div');d.className='pick';const s=document.createElement('span');s.textContent=k.level==='warn'?k.status:k.need==='finalJM'?'Po JM:':'KG/L:';s.title=k.status;d.append(s);
+    for(const v of k.pick.options){const b=document.createElement('button');b.type='button';b.textContent=num2(v);b.dataset.pick=v;b.dataset.field=k.pick.field;
+      b.title=k.pick.field==='finalJM'&&r.qty>0?`Ukupno ${fmt(cent(r.qty*v))} €`:'Odaberi ovu cijenu';b.setAttribute('aria-label',`${LABEL[k.pick.field]} ${num2(v)}`);d.append(b)}
+    c[13].append(d);
+  }else if(k.status){const s=document.createElement('span');s.className='st '+k.level;s.textContent=s.title=k.status;c[13].append(s)}
+  t.className=k.level==='none'?'none':'';
+}
+function kind(r){return r.k.level==='none'||!r.k.level?'none':r.k.level==='ok'?'done':'todo'}
+function summary(){
+  const real=rows.filter(r=>r.k.status),n=f=>real.filter(f).length;
+  $('nAll').textContent=real.length;$('nTodo').textContent=n(r=>kind(r)==='todo');$('nDone').textContent=n(r=>r.k.priceJM!=null);$('sumLabel').textContent=n(r=>r.k.pick)?'Vrijednost ponude bez PDV-a (nije konačno)':'Vrijednost ponude bez PDV-a';$('nNone').textContent=n(r=>r.k.level==='none');
+  document.querySelector('[data-f=todo]').classList.toggle('alert',n(r=>kind(r)==='todo')>0);
+  $('sum').textContent=fmt(rows.reduce((a,r)=>a+(r.k.total||0),0))+' €';
+  for(const b of ['copy','copyAll','save'])$(b).disabled=!real.length;
+}
+const visible=r=>filter==='all'||(filter==='todo'?kind(r)==='todo':filter==='done'?r.k.priceJM!=null:r.k.level==='none'&&r.k.status);
+function applyFilter(){for(const r of rows)if(r.tr)r.tr.hidden=!visible(r)}
+function number(){rows.forEach((r,i)=>r.tr.firstChild.textContent=i+1)}
+function render(){
+  body.replaceChildren(...rows.map(makeRow));number();summary();applyFilter();
+  $('start').hidden=rows.length>0;$('bar').hidden=$('wrap').hidden=!rows.length;
+}
+let timer;function toast(msg,act,fn,ms=6000){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=msg;b.hidden=!act;b.textContent=act||'';b.onclick=()=>{t.hidden=true;fn&&fn()};t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,ms)}
+const mayReplace=()=>!dirty||confirm('Trenutna tablica nije preuzeta. Želiš li je zamijeniti?');
+function setFilter(f){filter=f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===f));applyFilter()}
+
+async function load(file){
+  if(!file||!mayReplace())return;
+  try{
+    const b=await Book.open(await file.arrayBuffer()),data=b.read();if(!data.length)throw new Error('Tablica nema nijedan artikl ispod zaglavlja.');
+    book=b;fileName=file.name.replace(/\.[^.]+$/,'');rows=data.map(blankRow).map(adopt);
+    const tv=b.head>1?[...b.cells(1).values()].map(c=>b.value(c)).filter(v=>typeof v==='string'&&v.trim()).pop():'';
+    $('title').value=(tv||fileName).trim();$('title').readOnly=true;dirty=false;setFilter('all');render();
+    const n=rows.filter(r=>kind(r)==='todo').length;toast(`Učitano ${rows.length} artikala iz lista „${b.sheet}“.`+(n?` Za riješiti: ${n}.`:''));
+  }catch(e){toast(e.message||'Datoteku nije moguće otvoriti.',null,null,10000)}
+}
+function start(list,title=''){book=null;fileName='';rows=list.map(blankRow);$('title').value=title;$('title').readOnly=false;dirty=false;setFilter('all');render();body.querySelector('input')?.focus()}
+$('open').onclick=$('open2').onclick=()=>$('file').click();
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('new').onclick=$('blank').onclick=()=>{if(mayReplace())start(Array.from({length:10},()=>({})))};
+$('demo').onclick=()=>start([
+  {name:'Rižino brašno 1 kg',qty:10,jm:'KG',metro:'400G Rižino brašno',vpc:2},
+  {name:'Sok od jabuke',qty:10,jm:'L',metro:'750ML Sok od jabuke',vpc:6},
+  {name:'Šećer bijeli',qty:200,jm:'KG',metro:'5KG Šećer',vpc:7.5},
+  {name:'Papar mljeveni',qty:20,jm:'100 g',metro:'1KG Papar mljeveni',vpc:4},
+  {name:'Tjestenina penne 0,5 kg',qty:300,jm:'KOM',metro:'400G Penne bez glutena',vpc:3.25},
+  {name:'Riža arborio 5 kg',qty:400,jm:'KG',metro:'1KGX5 Riža arborio',vpc:12.62},
+  {name:'Voda negazirana 1,5 L',qty:120,jm:'KOM',metro:'6X1,5L Voda negazirana',vpc:3.6},
+  {name:'Ulje suncokretovo',qty:50,jm:'KG',metro:'10L Ulje suncokretovo',vpc:14.9},
+  {name:'Salvete bijele',qty:40,jm:'KOM',metro:'100KOM Salvete bijele',vpc:1.8},
+  {name:'Kvinoja 500 g',qty:30,jm:'KOM'}],'Primjeri izračuna');
+$('add').onclick=()=>{const r=blankRow();rows.push(r);body.append(makeRow(r));number();summary();setFilter('all');r.tr.querySelector('input').focus()};
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>setFilter(c.dataset.f));
+$('title').oninput=()=>dirty=true;
+
+body.addEventListener('input',e=>{
+  const i=e.target,f=i.dataset.f,r=i.closest('tr').row;r[f]=NUM.has(f)?toNum(i.value):i.value.trim();r.seen=true;dirty=true;
+  if(RESET.has(f))r.finalJM=r.finalKg=null;else if(f==='finalJM')r.finalKg=null;   /* nova ulazna vrijednost poništava staru odluku */
+  paint(r);summary();
+});
+body.addEventListener('focusout',e=>{const i=e.target,f=i.dataset?.f;if(!f||!NUM.has(f))return;const r=i.closest('tr')?.row;if(r&&r[f]!=null)i.value=numText(f,r[f])});
+body.addEventListener('focusin',e=>{if(e.target.dataset?.f)e.target.select()});
+body.addEventListener('keydown',e=>{
+  const i=e.target,f=i.dataset.f;if(!f)return;const up=e.key==='ArrowUp',down=e.key==='ArrowDown'||e.key==='Enter';if(!up&&!down)return;
+  e.preventDefault();let t=i.closest('tr');do t=up?t.previousElementSibling:t.nextElementSibling;while(t&&t.hidden);
+  if(t)t.querySelector(`[data-f=${f}]`).focus();else if(e.key==='Enter'){$('add').click();rows.at(-1).tr.querySelector(`[data-f=${f}]`).focus()}
+});
+body.addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pick]');
+  if(pk){const r=pk.closest('tr').row,f=pk.dataset.field;r[f]=+pk.dataset.pick;if(f==='finalJM')r.finalKg=null;r.seen=true;dirty=true;paint(r);summary();
+    let t=r.tr;while(t&&(t.hidden||!t.querySelector('[data-pick]')))t=t.nextElementSibling;t?.querySelector('[data-pick]').focus();return}
+  if(!e.target.matches('.del'))return;const r=e.target.closest('tr').row,at=rows.indexOf(r);rows.splice(at,1);r.tr.remove();dirty=true;number();summary();
+  toast(r.src?'Redak je maknut iz izračuna. U Excelu kupca ostaje nepromijenjen.':'Redak je obrisan.','Vrati',()=>{rows.splice(at,0,r);body.insertBefore(r.tr,body.children[at]||null);paint(r);number();summary();applyFilter()});
+});
+/* Lijepljenje bloka iz Excela: cijeli raspored tendera (od rednog broja) ili stupci od označene ćelije */
+function parseTsv(t){
+  const out=[[]];let c='',q=false;t=t.replace(/\r\n?/g,'\n').replace(/\n$/,'');
+  for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&c==='')q=true;else if(h==='\t'){out.at(-1).push(c);c=''}else if(h==='\n'){out.at(-1).push(c);out.push([]);c=''}else c+=h}
+  out.at(-1).push(c);return out;
+}
+body.addEventListener('paste',e=>{
+  const i=e.target,f=i.dataset.f,txt=e.clipboardData.getData('text/plain');if(!f||!/[\t\n]/.test(txt.replace(/\r?\n$/,'')))return;e.preventDefault();
+  let data=parseTsv(txt),map=null;
+  const hi=data.findIndex(l=>{const k=l.map(matchHeader);return k.includes('name')&&k.includes('jm')});
+  if(hi>=0){map=data[hi].map(matchHeader);data=data.slice(hi+1)}
+  else if(data[0].length>=6&&data.every(l=>l.length<6||(/^\d*$/.test(l[0].trim())&&(!l[5].trim()||parseJM(l[5]).type!=='?'))))map=[null,'name',null,null,'qty','jm',null,null,null,null,null,'code','metro','vpc'];
+  else map=FIELDS.slice(FIELDS.indexOf(f));
+  let at=rows.indexOf(i.closest('tr').row),n=0;
+  for(const l of data){
+    if(!l.some(x=>x.trim()))  {at++;continue}
+    while(at<rows.length&&rows[at].tr.hidden)at++;
+    if(at>=rows.length)rows.push(blankRow());const r=rows[at++];l.forEach((v,j)=>{const k=map[j];if(FIELDS.includes(k))r[k]=NUM.has(k)?toNum(v):v.trim()});r.finalJM=r.finalKg=null;r.seen=true;n++;
+  }
+  dirty=true;render();toast(`Zalijepljeno redaka: ${n}.`);
+});
+async function copyText(t,msg){
+  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+  toast(msg);
+}
+const raw=x=>x==null?'':String(x).replace('.',','),cents=x=>x==null?'':x.toFixed(2).replace('.',',');
+const waiting=()=>{const n=rows.filter(r=>r.k.pick&&r.k.level==='bad').length;return n?` Bez konačne cijene (2 decimale): ${n}. Te su cijene ostale prazne.`:''};
+$('copy').onclick=()=>{
+  const list=rows.filter(r=>r.k.status),out=[];let last=null;
+  for(const r of list){if(r.src&&last)for(let s=last+1;s<r.src;s++)out.push('\t');last=r.src||null;out.push((r.k.okJM?cents(r.k.priceJM):'')+'\t'+(r.k.okKg?cents(r.k.priceKg):''))}
+  const first=book&&list[0]?.src?` Zalijepi ih od ćelije ${colName(book.cols.priceJM||7)+list[0].src}.`:'';
+  copyText(out.join('\n'),'Kopirana su dva stupca: cijena po JM i cijena KG/L.'+first+waiting());
+};
+$('copyAll').onclick=()=>{
+  const clean=s=>String(s??'').replace(/[\t\n]/g,' ');
+  const out=[['Naziv','Tražena količina','JM','Metro šifra','Metro naziv artikla','VPC','Veličina 1 JM','METRO pakiranje','Cijena po JM','Cijena KG/L','Pakiranja točno','Pakiranja cijela','Ukupno','Ukupno cijela pakiranja','Kontrola'].join('\t')];
+  for(const r of rows.filter(r=>r.k.status)){const k=r.k;out.push([clean(r.name),raw(r.qty),clean(r.jm),clean(r.code),clean(r.metro),raw(r.vpc),sizeText(k.c),sizeText(k.m),k.okJM?cents(k.priceJM):'',k.okKg?cents(k.priceKg):'',raw(k.packs),raw(k.whole),cents(k.total),cents(k.wholeTotal),k.status].join('\t'))}
+  copyText(out.join('\n'),'Cijela tablica je kopirana.'+waiting());
+};
+async function makeFile(){
+  const list=rows.filter(r=>r.k.status),fresh=!book;
+  const b=fresh?await Book.open(Uint8Array.from(atob(TEMPLATE),c=>c.charCodeAt(0)).buffer):book;
+  const blob=await b.save(list,fresh?($('title').value||'Tender'):null);
+  if(!fresh)book=await Book.open(await blob.arrayBuffer());
+  if(!fresh){let end=Math.max(...list.map(r=>r.src||0),...book.read().map(x=>x.src));const added=list.filter(r=>!r.src);added.forEach((r,i)=>r.src=end-added.length+1+i)}
+  return blob;
+}
+$('save').onclick=async()=>{
+  const todo=rows.filter(r=>r.k.level==='bad'&&!r.k.pick).length;
+  try{
+    const blob=await makeFile(),a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=((fileName||$('title').value||'Tender')+' - cijene').replace(/[\\/:*?"<>|]+/g,' ').trim()+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);
+    dirty=false;toast('Excel je spremljen.'+(todo?` Nedostaju podaci: ${todo}.`:'')+waiting(),null,null,9000);
+  }catch(e){toast('Excel nije spremljen: '+e.message,null,null,10000)}
+};
+for(const [t,on] of [['dragover',1],['dragleave',0],['drop',0]])addEventListener(t,e=>{if(![...e.dataTransfer?.types||[]].includes('Files'))return;e.preventDefault();document.body.classList.toggle('over',!!on);if(t==='drop')load(e.dataTransfer.files[0])});
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+</script>
+</body>
+</html>
